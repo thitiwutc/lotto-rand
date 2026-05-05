@@ -3,7 +3,7 @@ use std::{
     io::{self, IsTerminal},
 };
 
-use clap::{Parser, command};
+use clap::Parser;
 use rand::{Rng, seq::SliceRandom};
 use terminal_size::{Width, terminal_size};
 
