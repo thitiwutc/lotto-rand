@@ -14,11 +14,11 @@ const MAXIMUM_LOTTO_NUM_PER_LINE: u8 = 25;
 struct Args {
     /// Number of lottery to be generated.
     #[arg(default_value_t = 10)]
-    n_lottos: u8,
+    num_of_lottos: u8,
 
     /// Number of lottery digits.
-    #[arg(short, long, default_value_t = 6, value_parser = clap::value_parser!(u8).range(1..=19))]
-    n_digits: u8,
+    #[arg(short='d', default_value_t = 6, value_parser = clap::value_parser!(u8).range(1..=19))]
+    num_of_digits: u8,
 }
 
 fn main() {
@@ -28,26 +28,27 @@ fn main() {
     let mut lotto_nums: Vec<String>;
 
     // For smaller n_digits, shuffle
-    if args.n_digits <= 6 {
-        let mut all_possible_nums = (0..(10_u32.pow(args.n_digits.into()))).collect::<Vec<u32>>();
+    if args.num_of_digits <= 6 {
+        let mut all_possible_nums =
+            (0..(10_u32.pow(args.num_of_digits.into()))).collect::<Vec<u32>>();
 
         all_possible_nums.shuffle(&mut rng);
 
-        lotto_nums = all_possible_nums[0..(args.n_lottos.into())]
+        lotto_nums = all_possible_nums[0..(args.num_of_lottos.into())]
             .to_vec()
             .iter()
-            .map(|val| format!("{val:0width$}", width = args.n_digits.into()))
+            .map(|val| format!("{val:0width$}", width = args.num_of_digits.into()))
             .collect::<Vec<String>>();
     } else {
         // For bigger n_digits use hash map.
         let mut generated: HashMap<u64, bool> = HashMap::new();
 
         // Max number of random to prevent possible but unlikely perpetual loop.
-        let max_rand_times = (f32::from(args.n_lottos) * 1.5).round() as i32;
+        let max_rand_times = (f32::from(args.num_of_lottos) * 1.5).round() as i32;
         let mut rand_times = 0;
 
-        while generated.len() < args.n_lottos.into() && rand_times < max_rand_times {
-            let rand_num = rng.random_range(0..=(10_u64.pow(args.n_digits.into())));
+        while generated.len() < args.num_of_lottos.into() && rand_times < max_rand_times {
+            let rand_num = rng.random_range(0..=(10_u64.pow(args.num_of_digits.into())));
             generated.insert(rand_num, true);
 
             rand_times += 1;
@@ -55,7 +56,7 @@ fn main() {
 
         lotto_nums = generated
             .keys()
-            .map(|val| format!("{val:0width$}", width = args.n_digits.into()))
+            .map(|val| format!("{val:0width$}", width = args.num_of_digits.into()))
             .collect::<Vec<String>>();
     }
 
@@ -66,14 +67,14 @@ fn main() {
         && let Some((Width(w), _)) = terminal_size()
     {
         // Calculate number of lotto num per line but not greater than the maximum.
-        let items_per_line =
-            ((Into::<f32>::into(w / Into::<u16>::into(args.n_digits)) * 0.6).ceil() as usize)
-                .min(MAXIMUM_LOTTO_NUM_PER_LINE.into());
+        let items_per_line = ((Into::<f32>::into(w / Into::<u16>::into(args.num_of_digits)) * 0.6)
+            .ceil() as usize)
+            .min(MAXIMUM_LOTTO_NUM_PER_LINE.into());
 
         // Create string with capacity of lottery numbers, spaces, and newlines.
         let mut sb = String::with_capacity(
-            Into::<usize>::into(args.n_lottos as u16 * args.n_digits as u16) // Lotto number count.
-                + Into::<usize>::into(args.n_lottos - 1), // Space count and new line.
+            Into::<usize>::into(args.num_of_lottos as u16 * args.num_of_digits as u16) // Lotto number count.
+                + Into::<usize>::into(args.num_of_lottos - 1), // Space count and new line.
         );
 
         for (i, lotto_num) in lotto_nums.iter().enumerate() {
