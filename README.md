@@ -6,13 +6,13 @@ lottorand is an CLI program that generates random lottery numbers.
 
 ```sh
 $ lottorand -h
-Usage: lottorand [OPTIONS] [N_LOTTOS]
+Usage: lottorand [OPTIONS] [NUM_OF_LOTTOS]
 
 Arguments:
-  [N_LOTTOS]  Number of lottery to be generated [default: 10]
+  [NUM_OF_LOTTOS]  Number of lottery to be generated [default: 10]
 
 Options:
-  -n, --n-digits <N_DIGITS>  Number of lottery digits [default: 6]
-  -h, --help                 Print help
-  -V, --version              Print version
+  -d <NUM_OF_DIGITS>  Number of lottery digits [default: 6]
+  -h, --help          Print help
+  -V, --version       Print version
 ```
